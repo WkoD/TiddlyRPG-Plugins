@@ -8,6 +8,7 @@ base: hide
 bond: hide
 classes: hide
 component: hide
+conflict: hide
 creator: hide
 creature: hide
 date: hide

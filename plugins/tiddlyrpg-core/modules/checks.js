@@ -3,7 +3,7 @@ title: $:/plugins/tiddlyrpg-core/modules/checks.js
 type: application/javascript
 module-type: library
 created: 20261015193638000
-modified: 20261017163544851
+modified: 20261213163354846
 
 Checks: the problems of the tiddlers of a wiki - the one place that runs them. The same rules
 give the messages below the title (viewtemplates/checks, filter trpgcheck) and the report of
@@ -23,6 +23,7 @@ A rule lives in a module of type trpg-check (checks/<theme>.js), which exports r
             of the editor changes in the draft (editor/form, startup/editor-messages.js):
               {kind: "remove", field, value}   take <value> out of <field>
               {kind: "add", field, value}      put <value> into <field>
+              {kind: "move", field, to, value} take <value> out of <field>, put it into <to>
               {kind: "tagToLocation", tag}    the tag <tag> becomes the field location
               {kind: "questStatus", start}    status by position -> status:"…" (the marker at start)
               {kind: "dateLabel", start}      caption by position -> label:"…"
@@ -202,7 +203,7 @@ function made(tiddler,fix) {
 	if(fix && fix.kind === "add") {
 		return values.indexOf(fix.value) !== -1;
 	}
-	if(fix && fix.kind === "remove") {
+	if(fix && (fix.kind === "remove" || fix.kind === "move")) {
 		return values.indexOf(fix.value) === -1;
 	}
 	return false;

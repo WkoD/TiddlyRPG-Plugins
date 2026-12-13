@@ -1,5 +1,5 @@
 created: 20260715103636000
-modified: 20261016184211000
+modified: 20261213163239271
 tiddlyrpg-symmetric: yes
 tiddlyrpg-targets: [tag[Person]] [tag[Player]] [tag[Deity]] [tag[Organisation]]
 title: $:/config/flibbles/graph/edges/fields/enmity
@@ -7,5 +7,5 @@ type: application/json
 
 {
     "label": "Enmity",
-    "color": "#e50910"
+    "color": "#a43ad6"
 }

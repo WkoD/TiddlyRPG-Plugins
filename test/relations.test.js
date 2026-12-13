@@ -108,6 +108,18 @@ test("relation list: a symmetric type as one group, both ways", function() {
 	});
 });
 
+test("relation list: the attitude in the order of its axis, the passive type next to the active one left out", function() {
+	people([{title: "Alice", alliance: "Bob", bond: "Bob Dora", conflict: "Carol", enmity: "Eve"},
+		{title: "Bob", alliance: "Alice", bond: "Alice"}, {title: "Carol", conflict: "Alice"}, {title: "Dora", bond: "Alice"}, {title: "Eve", enmity: "Alice"}], function() {
+		var alice = groups(list("Alice"));
+		assert.deepEqual(Object.keys(alice), ["Allianz", "Freundschaft", "Konflikt", "Feindschaft"]);
+		assert.deepEqual(alice["Allianz"], ["Bob"]);
+		assert.deepEqual(alice["Freundschaft"], ["Dora"]);
+		assert.deepEqual(alice["Konflikt"], ["Carol"]);
+		assert.deepEqual(alice["Feindschaft"], ["Eve"]);
+	});
+});
+
 test("relation list: family - parents, children, siblings", function() {
 	people([{title: "Sven"}, {title: "Lagertha", parent: "Sven", sibling: "Bjorn"}, {title: "Bjorn", parent: "Sven", sibling: "Lagertha"}, {title: "Foster", parent: "Sven"}], function() {
 		var sven = groups(list("Sven")),
@@ -297,6 +309,31 @@ test.describe("messages", function() {
 		});
 		people([{title: "R Alter Vogt", leader: "Baile", date: "1290/1340"}, {title: "R Neuer Vogt", leader: "Baile"}], function() {
 			assert.deepEqual(messages("R Alter Vogt", "relations/deadleader"), [{key: "Check/Relations/DeadLeaderPlace", params: {target: "Baile", successors: "R Neuer Vogt"}}]);
+		});
+	});
+
+	test("an active relation with a dead or ended side: a hint at both ends, to the passive type; none for a passive one", function() {
+		people([{title: "R Bündner", alliance: "[[R Toter]] [[R Lebender]]", conflict: "[[R Alte Gilde]]"},
+			{title: "R Toter", date: "1300/1340", alliance: "[[R Bündner]]"}, {title: "R Lebender", alliance: "[[R Bündner]]"},
+			{title: "R Alte Gilde", tags: "Organisation", date: "1200/1340", conflict: "[[R Bündner]]"},
+			{title: "R Freund", bond: "[[R Toter]]", enmity: "[[R Alte Gilde]]"}], function() {
+			assert.deepEqual(messages("R Bündner", "relations/deadactive"), [
+				{key: "Check/Relations/DeadActiveTarget", params: {field: "alliance", to: "bond", target: "R Toter"}},
+				{key: "Check/Relations/DeadActiveTarget", params: {field: "conflict", to: "enmity", target: "R Alte Gilde"}}
+			]);
+			assert.deepEqual(messages("R Toter", "relations/deadactive"), [{key: "Check/Relations/DeadActive", params: {field: "alliance", to: "bond", target: "R Bündner"}}]);
+			assert.deepEqual(messages("R Alte Gilde", "relations/deadactive"), [{key: "Check/Relations/DeadActive", params: {field: "conflict", to: "enmity", target: "R Bündner"}}]);
+			assert.deepEqual(messages("R Lebender", "relations/deadactive"), []);
+			assert.deepEqual(messages("R Freund", "relations/deadactive"), [], "bond and enmity stay");
+			var hint = h.checks(wiki, "R Toter", "relations").filter(function(m) { return m.id === "relations/deadactive"; })[0];
+			assert.equal(hint.text, "Felder prüfen: tot oder beendet – mit R Bündner gilt jetzt bond statt alliance");
+			assert.deepEqual(JSON.parse(JSON.stringify(hint.fix)), {kind: "move", field: "alliance", to: "bond", value: "R Bündner"});
+		});
+	});
+
+	test("the active type next to the passive one on the same target: the included hint", function() {
+		people([{title: "R Verbündet", alliance: "[[R Partner]]", bond: "[[R Partner]]"}, {title: "R Partner", alliance: "[[R Verbündet]]"}], function() {
+			assert.deepEqual(messages("R Verbündet", "relations/included"), [{key: "Check/Relations/Included", params: {field: "bond", other: "alliance", target: "R Partner"}}]);
 		});
 	});
 

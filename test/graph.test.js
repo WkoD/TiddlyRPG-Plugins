@@ -474,7 +474,7 @@ test("map fit without an image: fit to the nodes, the height stays", function() 
 
 // Symmetric relations (field config tiddlyrpg-symmetric): kept on both ends by convention, drawn
 // as one edge with arrows on both ends; an end without the field leaves a plain arrow
-var SYMMETRIC = ["alliance", "bond", "enmity", "family", "sibling", "spouse"];
+var SYMMETRIC = ["alliance", "bond", "conflict", "enmity", "family", "sibling", "spouse"];
 
 function relations(list, fn) {
 	return withTiddlers(list.map(function(fields) {
@@ -576,6 +576,22 @@ test("relations: a type includes others, the included one is not drawn (leader >
 	});
 });
 
+test("attitude: one stage per pair - the active type includes the passive one, same colour, thicker", function() {
+	relations([{title: "Alice", alliance: "Bob", bond: "Bob", conflict: "Carol"}, {title: "Bob", alliance: "Alice", bond: "Alice"},
+		{title: "Carol", conflict: "Alice", enmity: "Alice"}, {title: "Dora", bond: "Alice", enmity: "Carol"}], function() {
+		var graph = ego("Alice"),
+			label = function(name) { return graph.edges.filter(function(edge) { return edge.props.label === name; }); };
+		assert.deepEqual(pairs(graph).filter(function(edge) { return /Alice/.test(edge); }),
+			["Alice <-> Bob (Alliance)", "Alice <-> Carol (Conflict)", "Dora -> Alice (Friendship)"]);
+		assert.equal(label("Alliance")[0].props.color, label("Friendship")[0].props.color);
+		assert.equal(label("Alliance")[0].props.width, "3");
+		assert.equal(label("Friendship")[0].props.width, undefined);
+		assert.equal(label("Conflict")[0].props.color, wiki.getTiddlerData("$:/config/flibbles/graph/edges/fields/enmity").color);
+		assert.equal(label("Conflict")[0].props.width, "3");
+		assert.notEqual(label("Conflict")[0].props.color, label("Alliance")[0].props.color);
+	});
+});
+
 test("relations: different types of one direction stay edges of their own", function() {
 	relations([{title: "Ellid", under: "Tyria", mentor: "Tyria"}, {title: "Tyria"}], function() {
 		var graph = ego("Ellid");
@@ -590,7 +606,7 @@ test("relations: different types of one direction stay edges of their own", func
 
 test("relations: a symmetric type is never merged with a directed one", function() {
 	relations([{title: "Agin", bond: "Lagertha"}, {title: "Lagertha", bond: "Agin", mentor: "Agin"}], function() {
-		assert.deepEqual(pairs(ego("Agin")), ["Agin <-> Lagertha (Bond)", "Lagertha -> Agin (student of)"]);
+		assert.deepEqual(pairs(ego("Agin")), ["Agin <-> Lagertha (Friendship)", "Lagertha -> Agin (student of)"]);
 	});
 });
 
@@ -609,7 +625,7 @@ test("relations: colour of the axis, the colour of a type wins", function() {
 			place = graph.edges.filter(function(edge) { return edge.to === "Town"; })[0],
 			alliance = graph.edges.filter(function(edge) { return edge.props.label === "Alliance"; })[0];
 		assert.equal(place.props.color, wiki.getTiddlerData("$:/config/tiddlyrpg/graph/axes/place").color);
-		assert.equal(alliance.props.color, "#06e502");
+		assert.equal(alliance.props.color, "#48a4ff");
 	});
 	// alliance lies on an axis without a colour; former on power, which has one
 	withTiddlers([{title: "Axe", tags: "Artifact", former: "Grum", text: "An axe."}], function() {
@@ -647,7 +663,7 @@ test("links: their own edge in grey, mutual links as one edge with two arrows", 
 		view("[[Alice]] [[Bob]] [[Carol]]", "[all[]] -[[tags]] -[[list]]", "links", function(graph) {
 			assert.deepEqual(pairs(graph), [
 				"Alice <-> Bob (references)",
-				"Carol -> Alice (Bond)",
+				"Carol -> Alice (Friendship)",
 				"Carol -> Alice (references)"
 			]);
 			graph.edges.filter(function(edge) { return edge.props.label === "references"; }).forEach(function(edge) {

@@ -3,7 +3,7 @@ title: $:/plugins/tiddlyrpg-core/modules/fixes.js
 type: application/javascript
 module-type: library
 created: 20261016184211000
-modified: 20261022160104767
+modified: 20261213163354846
 
 The fixes of the messages of the checks (field fix, modules/checks.js) on a draft in the editor:
 the button of a message in the form (editor/form) sends tm-trpg-fix, startup/editor-messages.js
@@ -45,6 +45,16 @@ exports.apply = function(wiki,draft,fix) {
 				return false;
 			}
 			change[fix.field] = $tw.utils.stringifyList(values.concat([fix.value]));
+			break;
+		case "move":
+			values = list(fields[fix.field]);
+			if(values.indexOf(fix.value) === -1) {
+				return false;
+			}
+			values = values.filter(function(v) { return v !== fix.value; });
+			change[fix.field] = values.length ? $tw.utils.stringifyList(values) : undefined;
+			values = list(fields[fix.to]);
+			change[fix.to] = $tw.utils.stringifyList(values.indexOf(fix.value) === -1 ? values.concat([fix.value]) : values);
 			break;
 		case "tag":
 			if(tags.indexOf(fix.tag) !== -1) {

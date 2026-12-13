@@ -37,7 +37,7 @@ The wiki's `package.json` pins the bundle **and** the graph stack by release tag
 ```json
 "devDependencies": {
   "tiddlywiki": "5.4.1",
-  "tiddlyrpg-plugins": "git+https://github.com/WkoD/TiddlyRPG-Plugins.git#2.2.1",
+  "tiddlyrpg-plugins": "git+https://github.com/WkoD/TiddlyRPG-Plugins.git#2.3.0",
   "tw5-graph": "git+https://github.com/flibbles/tw5-graph.git#v1.7.1",
   "tw5-vis-network": "git+https://github.com/flibbles/tw5-vis-network.git#v10.6.3",
   "tw5-relink": "git+https://github.com/flibbles/tw5-relink.git#v2.6.1"
@@ -623,7 +623,7 @@ relation list show the way back by themselves.
 | | `creature` | `creature: Fukuro` (a person, player character or form of a creature: its kind) | is a | Creature / Individuals |
 | | `folk` | `folk: Nichny` (a person, player character or creature; a half-elf names two; a subfolk its folk) | belongs to | Folk / by kind (Persons, Folks, ...) |
 | | `classes` | `classes: Sorcerer [[Draconic Bloodline]]` (a person, player character or creature: its classes and what belongs to them; a spell: the classes that cast it; an item: attunement by; a class entry: what it belongs to) | belongs to (an item: attunement by; a spell: spell of) | Classes (an item: Attunement by; a class: Belongs to) / by kind (Player characters, Classes, Spells, ...) |
-| attitude | `alliance`, `enmity`, `bond` | both ends | Alliance, Enmity, Bond | the same |
+| attitude | `alliance`, `bond`, `conflict`, `enmity` | both ends | Alliance, Friendship, Conflict, Enmity | the same |
 | guidance | `mentor` | `mentor: Agin` (the student) | student of | Mentor / Students |
 | | `patron` | `patron: Sola` (a person, player character, organisation, deity or folk) | worships | Patron / Followers |
 | things | `creator` | `creator: Corelei` (the item) | made by | Creator / Created |
@@ -634,13 +634,19 @@ relation list show the way back by themselves.
 | | `feats` | `feats: Grappler` (a person, player character or creature) | has the feat | Feats / Taken by |
 | | `languages` | `languages: [[Common (Language)]]` (a person, player character, creature or folk) | speaks | Languages / Speakers |
 
-- **Symmetric relations** (`spouse`, `sibling`, `family`, `alliance`, `enmity`, `bond`) are entered on both
+- **Symmetric relations** (`spouse`, `sibling`, `family`, `alliance`, `bond`, `conflict`, `enmity`) are entered on both
   ends - deleting one tiddler loses nothing of the other. If both ends carry it, the graph draws
   one edge with two arrows.
 - **One includes another:** a leader is an officer and a member as well, controlling a place
-  means being present there, a parent is an ancestor. Only the highest is entered; a lower one
-  next to it is not drawn and not listed (a `location` next to a `leader` on the same place
-  gets a hint).
+  means being present there, a parent is an ancestor, an alliance is a friendship, a conflict
+  an enmity. Only the highest is entered; a lower one next to it is not drawn and not listed (a
+  `location` next to a `leader` on the same place gets a hint).
+- **Attitude is a scale:** passive - an attitude, declared or felt, without deeds following again
+  and again - is `bond` (friendship, also protection and belonging, a companion) or `enmity`;
+  active - support or attacks aimed at the other side, again and again - is `alliance` or
+  `conflict`. One stage per pair: the active type includes the passive one. Blue for the
+  friendly side, violet for the hostile one, the active stage thicker. Who is dead or ended no
+  longer acts: an alliance or a conflict with such a side gets a hint to become the passive type.
 - **Give an item:** the editor of a person, player character, deity or organisation has a row
   "Possessions": the items chosen there get its title in `owner` when it is saved (an artifact
   has one owner - the old one goes). The field stays where it belongs, on the item.
@@ -654,8 +660,8 @@ relation list show the way back by themselves.
   a locked value comes with its lock. Values without a relation: see "Values of the rules".
 - **Every relation its own edge:** two different relations between the same tiddlers are two
   edges (`under` and `mentor`: "answers to" and "student of").
-- The colour of an edge comes from its axis; `alliance`, `enmity`, `bond`, `former` and `patron`
-  keep their own.
+- The colour of an edge comes from its axis; `alliance`, `bond`, `conflict`, `enmity`, `former`
+  and `patron` keep their own.
 - **Links** in the text are an edge of their own in grey ("references"), only in views that
   show them (`$:/graph/Default`); two tiddlers linking each other give one edge with two arrows.
 - A spot that is a location points to the location it is part of (dashed), like a field
@@ -1129,15 +1135,16 @@ out every message of its level. An id that is no rule is a hint.
 | `quests/marker` | hint | a quest without a marker |
 | `quests/similar` | hint | two names of quests or rumours that look like one written two ways: the same apart from case, spaces and punctuation, or - from five letters on - one letter or two swapped |
 | `relations/missing` | error | a relation field names a tiddler that does not exist (for `location` with the spot of that name); not an entry of a content package it may name |
-| `relations/included` | hint | an entry another field to the same target includes (`member` next to `leader`, `ancestor` next to `parent`) |
+| `relations/included` | hint | an entry another field to the same target includes (`member` next to `leader`, `ancestor` next to `parent`, `bond` next to `alliance`, `enmity` next to `conflict`) |
 | `relations/former` | error | `former` and `member` (or what includes it: `officer`, `leader`) or `owner` name the same target |
-| `relations/symmetric` | hint | a symmetric relation (`spouse`, `sibling`, `family`, `alliance`, `bond`, `enmity`) only on the other side |
+| `relations/symmetric` | hint | a symmetric relation (`spouse`, `sibling`, `family`, `alliance`, `bond`, `conflict`, `enmity`) only on the other side |
 | `relations/siblings` | hint | two children of a parent without `sibling` between them |
 | `relations/family` | hint | `family` next to another family relation of the same two |
 | `relations/ancestor` | hint | an `ancestor` the line of parents already reaches |
 | `relations/parent` | error | a person, player character or creature names an entry of a tree (`classes`, `folk`) without any of its parents - a subclass without its class; fix for one parent: add it. At an entry of a tree whose parents lead back to itself (a cycle) |
 | `relations/leaders` | hint | an organisation led by several living tiddlers |
 | `relations/deadleader` | hint | a dead tiddler leads something a living one leads as well: there is a successor, the dead one is a member now (of a location: no entry). A dead leader without successor stays leader - death ends no membership |
+| `relations/deadactive` | hint | an `alliance` or a `conflict` with a dead or ended side (this tiddler or the other): who is gone no longer acts. Fix: the entry moves to `bond` or `enmity`, saving moves the other end |
 | `secrets/view` | error | a tiddler asks the view itself (`$:/state/tiddlyrpg/view`, `trpgview`) instead of locking; a list filtered with `trpg.visible` is fine |
 | `secrets/transclusion` | error | a secret tiddler is transcluded where someone sees it who may not see the secret (fine inside a tiddler or section locked for the same players or fewer) |
 | `sections/structure` | error, hint | a short form inside another block, sections of a kind nested, `<<secret>>` in the middle of a section, a kind in the wrong tiddler, a caption by position, a lock naming no player character, the problems of a quest marker, a section of the ruleset without name, the introduction of a kind missing, twice or alone (error); a section locked by a field that is empty - a curse without `cursed` (hint) |
@@ -1191,7 +1198,7 @@ messages of the draft, with a button where the fix is clear, "Create" for a miss
 "Do not report" (the rule into `trpg-noinfo` or `trpg-noerror`). What the pickers offer is what
 the active view sees.
 
-**Symmetric relations** (`spouse`, `sibling`, `family`, `alliance`, `bond`, `enmity`): saving
+**Symmetric relations** (`spouse`, `sibling`, `family`, `alliance`, `bond`, `conflict`, `enmity`): saving
 in the editor writes the other end too, takes it out there too and follows a rename. Switched
 off under ControlPanel -> Settings -> TiddlyRPG -> Editor. Files written by hand still need
 both ends.

@@ -1,6 +1,6 @@
 created: 20261008062202000
-list: alliance enmity bond
-modified: 20261008062202000
+list: alliance bond conflict enmity
+modified: 20261213163239271
 title: $:/config/tiddlyrpg/graph/axes/attitude
 type: application/json
 

@@ -76,6 +76,7 @@ Editor/Fix/OffHint: Writes the rule into trpg-noinfo or trpg-noerror of this tid
 Editor/Fix/add: Add here
 Editor/Fix/create: Create
 Editor/Fix/dateLabel: Name it label
+Editor/Fix/move: Move the entry
 Editor/Fix/questStatus: Name it status
 Editor/Fix/remove: Remove the entry
 Editor/Fix/spotEmpty: Remove the spot text
@@ -319,7 +320,7 @@ Settings/Dates/Order/dm: day before month
 Settings/Dates/Order/md: month before day
 Settings/Dates/Order/wiki: as in the wiki language
 Settings/Editor/Caption: Editor
-Settings/Editor/Symmetric: Saving writes symmetric relations (spouse, sibling, family, alliance, bond, enmity) to the other end as well
+Settings/Editor/Symmetric: Saving writes symmetric relations (spouse, sibling, family, alliance, bond, conflict, enmity) to the other end as well
 Settings/Editor/Toolbar: The buttons of the editor are switched on and off under Appearance -> Toolbars -> Editor Toolbar, their shortcuts under Keyboard Shortcuts.
 Settings/Highlight/Caption: Highlight
 Settings/Highlight/Hint: How units, dice, damage and terms written as macros stand out in the text.

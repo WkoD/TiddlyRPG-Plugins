@@ -440,6 +440,28 @@ test.describe("messages of a draft and their fixes", function() {
 		wiki.deleteTiddler("Draft of 'Vale'");
 		wiki.deleteTiddler("Mill");
 	});
+	test("an active relation with a dead side: the fix moves it to the passive type, saving moves the other end", function() {
+		h.add(wiki, {title: "Gone", tags: "Person", date: "1300/1340", alliance: "Stayer", text: "G."});
+		h.add(wiki, {title: "Stayer", tags: "Person", alliance: "Gone", text: "S."});
+		h.add(wiki, {title: "Draft of 'Stayer'", "draft.of": "Stayer", tags: "Person", alliance: "Gone", text: "S."});
+		try {
+			var deadactive = function() {
+				return checks.forDraft(wiki, "Draft of 'Stayer'").filter(function(m) { return m.id === "relations/deadactive"; });
+			};
+			var m = deadactive()[0];
+			assert.deepEqual(plain(m.fix), {kind: "move", field: "alliance", to: "bond", value: "Gone"});
+			assert.ok(fixes.apply(wiki, "Draft of 'Stayer'", m.fix));
+			assert.equal(wiki.getTiddler("Draft of 'Stayer'").fields.alliance, undefined);
+			assert.equal(wiki.getTiddler("Draft of 'Stayer'").fields.bond, "Gone");
+			assert.equal(fixes.apply(wiki, "Draft of 'Stayer'", m.fix), false, "done already");
+			assert.equal(deadactive().length, 0);
+			symmetric.sync(wiki, "Stayer", {alliance: "Gone"}, {bond: "Gone"});
+			assert.equal(wiki.getTiddler("Gone").fields.alliance, undefined);
+			assert.equal(wiki.getTiddler("Gone").fields.bond, "Stayer");
+		} finally {
+			["Gone", "Stayer", "Draft of 'Stayer'"].forEach(function(title) { wiki.deleteTiddler(title); });
+		}
+	});
 	test("a section of the field date without its <<date>> in the text: the hint dates/event names it", function() {
 		h.add(wiki, {title: "Lost Date", tags: "Event", date: "1351-07-01, 1351-07-05, 1351-07-09", text: "<<date>>\n\nA.\n\n<<date>>\n\nB."});
 		assert.ok(h.checkKeys(wiki, "Lost Date", "dates").indexOf("Check/Dates/NoHeading") !== -1);

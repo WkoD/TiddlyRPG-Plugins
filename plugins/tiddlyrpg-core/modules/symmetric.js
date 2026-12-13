@@ -3,12 +3,14 @@ title: $:/plugins/tiddlyrpg-core/modules/symmetric.js
 type: application/javascript
 module-type: library
 created: 20261016184211000
-modified: 20261016184211000
+modified: 20261213163354846
 
 Symmetric relations on both ends (tiddlyrpg-symmetric: spouse, sibling, family, alliance, bond,
-enmity; modules/relations.js): what a tiddler gains or loses in such a field, the other end gains
-or loses as well. Run on saving (startup/symmetric.js); the fix of the hint relations/symmetric
-only puts the other end into the draft, saving does the rest. Only for ends that exist as
+conflict, enmity; modules/relations.js): what a tiddler gains or loses in such a field, the other
+end gains or loses as well. Run on saving (startup/symmetric.js); the fix of the hint
+relations/symmetric only puts the other end into the draft, saving does the rest. Each field on
+its own: moving an entry from alliance to bond (the fix of relations/deadactive) moves it at the
+other end too. Only for ends that exist as
 tiddlers; an open draft of an end gets the same change, so saving it later does not undo it. A
 renamed tiddler is renamed at its other ends too (the core relinks only tags and list). Deleting
 a tiddler changes nothing: the convention keeps both ends, so the other one loses nothing.

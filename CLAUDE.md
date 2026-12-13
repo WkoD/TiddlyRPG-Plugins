@@ -1687,8 +1687,10 @@ namespace of its own where tw5-graph has none:
   namespace given by tw5-graph, values from us. Our own extra fields on a config (see
   "Relations"): `tiddlyrpg-exclude` (a filter of targets this type does not draw, see
   "Locations"), `tiddlyrpg-symmetric: yes` (`spouse`, `sibling`, `family`, `alliance`, `bond`,
-  `enmity`, `links`: if both ends point to each other, the graph draws one edge with arrows on
-  both ends, one end alone a plain arrow), `tiddlyrpg-implies` (types this one includes) and
+  `conflict`, `enmity`, `links`: if both ends point to each other, the graph draws one edge with
+  arrows on both ends, one end alone a plain arrow), `tiddlyrpg-implies` (types this one includes;
+  a symmetric type that includes a symmetric one is the active stage of a passive one - `alliance`
+  of `bond`, `conflict` of `enmity`, see `relations/deadactive`) and
   `tiddlyrpg-via` (function types: the field of the way back). Resolved by `<$edges.typed>`
   automatically by name. Values are plain hex/literal values, no live binding to e.g. tag
   `color` fields (the JSON is read with `JSON.parse`, no wikitext context) - update by hand when

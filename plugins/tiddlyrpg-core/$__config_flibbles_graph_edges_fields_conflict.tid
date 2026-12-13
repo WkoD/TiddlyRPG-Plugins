@@ -1,0 +1,13 @@
+created: 20261213163239271
+modified: 20261213163239271
+tiddlyrpg-implies: enmity
+tiddlyrpg-symmetric: yes
+tiddlyrpg-targets: [tag[Person]] [tag[Player]] [tag[Deity]] [tag[Organisation]]
+title: $:/config/flibbles/graph/edges/fields/conflict
+type: application/json
+
+{
+    "label": "Conflict",
+    "color": "#a43ad6",
+    "width": "3"
+}

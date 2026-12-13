@@ -3,7 +3,7 @@ title: $:/plugins/tiddlyrpg-core/checks/relations.js
 type: application/javascript
 module-type: trpg-check
 created: 20261015194805000
-modified: 20261025193229327
+modified: 20261213163354846
 
 Checks of the relation fields (the types of modules/relations.js; modules/checks.js runs them).
 The field types come from their configs ($:/config/flibbles/graph/edges/fields/*), so a new type
@@ -22,7 +22,7 @@ tw5-graph draws as well: they are no relations.
                         (officer, leader: tiddlyrpg-implies) or owner names as well - a member or a
                         former member, an owner or a former one
   relations/symmetric   hint: a symmetric type (tiddlyrpg-symmetric: spouse, sibling, family,
-                        alliance, bond, enmity) that the other side has and this one not
+                        alliance, bond, conflict, enmity) that the other side has and this one not
   relations/siblings    hint: a child of the same parent without sibling between the two - true
                         siblings, half siblings or deliberately without
   relations/family      hint: family next to another family relation of the same pair (parent,
@@ -42,6 +42,11 @@ tw5-graph draws as well: they are no relations.
                         one is only a member now (of a location: no entry at all). A dead leader
                         without successor stays leader: none chosen yet, or the organisation died
                         with them. Death ends no membership
+  relations/deadactive  hint: an active relation with a dead or ended side (this tiddler or the
+                        target, date ends) - a symmetric type that includes a symmetric type
+                        (alliance includes bond, conflict includes enmity): who is gone no longer
+                        acts, the passive one is left. Fix: the entry moves to the included type
+                        (saving writes the other end)
 
 A message that names another tiddler is left out for a view that does not see it.
 
@@ -295,6 +300,32 @@ exports.rules = [
 					messages.push({level: "hint", key: place && place.hasTag("Location") ? "Check/Relations/DeadLeaderPlace" : "Check/Relations/DeadLeader",
 						params: {target: target, successors: successors.join(", ")}});
 				}
+			});
+			return messages;
+		}
+	},
+	{
+		id: "relations/deadactive",
+		run: function(wiki,title,view) {
+			var all = relations.types(wiki),
+				gone = dead(wiki,title),
+				messages = [];
+			$tw.utils.each(fieldTypes(wiki),function(type) {
+				// The passive type an active one includes: both symmetric
+				var passive = type.symmetric && type.implies.filter(function(name) {
+					return all[name] && all[name].kind === "field" && all[name].symmetric;
+				})[0];
+				if(!passive) {
+					return;
+				}
+				$tw.utils.each(list(wiki,title,type.name),function(target) {
+					if(target === title || !(gone || dead(wiki,target)) || !visibility.visible(wiki,target,view)) {
+						return;
+					}
+					messages.push({level: "hint", key: gone ? "Check/Relations/DeadActive" : "Check/Relations/DeadActiveTarget",
+						params: {field: type.name, to: passive, target: target},
+						fix: {kind: "move", field: type.name, to: passive, value: target}});
+				});
 			});
 			return messages;
 		}

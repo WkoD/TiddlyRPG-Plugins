@@ -384,6 +384,8 @@ test.describe("sweep", function() {
 			{title: "Sweep Vater", tags: "Person", parent: "[[Qx7 Ahn]]", text: "A father."},
 			{title: "Sweep Enkel", tags: "Person", parent: "[[Sweep Vater]]", ancestor: "[[Qx7 Ahn]]", text: "A grandson."},
 			{title: "Sweep Altmeister", tags: "Person", leader: "[[Sweep Gilde]]", date: "1300/1340", text: "A late master."},
+			// ... an alliance of the dead (relations/deadactive)
+			{title: "Sweep Gefallener", tags: "Person", date: "1300/1340", alliance: "[[Qx7 Orden]]", text: "A fallen ally."},
 			// Quests: a quest tagged Secret with a marker in an open section (the marker is hidden
 			// with it), a rumour whose only marker stands in a locked section, and the end of an
 			// open rumour in that locked section - hub, cards, history and the event leave them out;
@@ -398,6 +400,7 @@ test.describe("sweep", function() {
 			{title: "Sweep Hauptmann", tags: "Person", officer: "[[Qx7 Orden]]", under: "[[Qx7 Vogt]]", mentor: "[[Qx7 Meister]]",
 				patron: "[[Qx7 Gott]]", spouse: "[[Qx7 Feind]]", text: "A captain."},
 			{title: "Sweep Pakt", tags: "Organisation", alliance: "[[Qx7 Orden]]", text: "A pact."},
+			{title: "Sweep Fehde", tags: "Organisation", conflict: "[[Qx7 Orden]]", text: "A feud."},
 			{title: "Sweep Ring", tags: "Artifact", owner: "[[Qx7 Feind]]", creator: "[[Qx7 Meister]]", text: "A ring."},
 			{title: "Sweep Zauber", tags: "Spell", component: "[[Qx7 Erz]]", text: "A spell."},
 			{title: "Sweep Liste", tags: "Information", list: "[[Qx7 Akte]] [[Sweep Ring]]", text: "A list."},
@@ -624,6 +627,7 @@ test.describe("sweep", function() {
 		assert.match(texts("Sweep Vetter"), /relations\/family .*Qx7 Bruder/);
 		assert.match(texts("Sweep Enkel"), /relations\/ancestor .*Qx7 Ahn/);
 		assert.match(texts("Sweep Altmeister"), /relations\/deadleader .*Qx7 Meister/);
+		assert.match(texts("Sweep Gefallener"), /relations\/deadactive .*Qx7 Orden/);
 		assert.match(texts("Sweep Regeln"), /links\/missing .*Qx7 Lücke/);
 		assert.match(texts("Sweep Regeln"), /spots\/similar .*Qx7 Akt/);
 	});

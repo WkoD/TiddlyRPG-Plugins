@@ -76,6 +76,7 @@ Editor/Fix/OffHint: Trägt die Regel in trpg-noinfo bzw. trpg-noerror dieses Tid
 Editor/Fix/add: Hier eintragen
 Editor/Fix/create: Anlegen
 Editor/Fix/dateLabel: Als label benennen
+Editor/Fix/move: Eintrag umtragen
 Editor/Fix/questStatus: Als status benennen
 Editor/Fix/remove: Eintrag entfernen
 Editor/Fix/spotEmpty: Spottext entfernen
@@ -319,7 +320,7 @@ Settings/Dates/Order/dm: Tag vor Monat
 Settings/Dates/Order/md: Monat vor Tag
 Settings/Dates/Order/wiki: wie in der Wiki-Sprache
 Settings/Editor/Caption: Editor
-Settings/Editor/Symmetric: Speichern trägt symmetrische Beziehungen (spouse, sibling, family, alliance, bond, enmity) auch am anderen Ende ein
+Settings/Editor/Symmetric: Speichern trägt symmetrische Beziehungen (spouse, sibling, family, alliance, bond, conflict, enmity) auch am anderen Ende ein
 Settings/Editor/Toolbar: Die Knöpfe des Editors schaltet man unter Aussehen -> Werkzeugleisten -> Editor-Werkzeugleiste, ihre Tastenkürzel unter Tastaturkürzel.
 Settings/Highlight/Caption: Hervorhebung
 Settings/Highlight/Hint: Wie Einheiten, Würfel, Schaden und Begriffe aus den Makros im Text hervortreten.

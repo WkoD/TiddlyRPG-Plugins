@@ -5,13 +5,14 @@ title: $:/tiddlyrpg/language/de-DE/Field/
 alliance: Allianz
 ancestor: Vorfahren
 base: Grundgegenstand
-bond: Bund
+bond: Freundschaft
 classes: Klassen
 classes/Artifact: Einstimmung durch
 classes/Class: Gehört zu
 classes/Item: Einstimmung durch
 classes/Spell: Klassen
 component: Bestandteile
+conflict: Konflikt
 creator: Erschaffer
 creature: Kreatur
 date: Datum
